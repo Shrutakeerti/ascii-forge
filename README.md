@@ -67,6 +67,38 @@
 </tr>
 </table>
 
+## 🎥 See it in action
+
+<table>
+<tr>
+<td width="50%"><img src="docs/demo-clip.gif" alt="Demo scenes"></td>
+<td width="50%"><img src="docs/image-clip.gif" alt="Image mode"></td>
+</tr>
+<tr>
+<td align="center"><b>Demo scenes</b></td>
+<td align="center"><b>Image mode</b></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/text-clip.gif" alt="Text banners"></td>
+<td width="50%"><img src="docs/draw-clip.gif" alt="Draw pad"></td>
+</tr>
+<tr>
+<td align="center"><b>Text banners</b></td>
+<td align="center"><b>Draw pad</b></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/galaxy.png" alt="Galaxy scene as ASCII"></td>
+<td width="50%"><img src="docs/starry_night.png" alt="Starry Night scene as ASCII"></td>
+</tr>
+<tr>
+<td align="center"><b>Galaxy</b></td>
+<td align="center"><b>Starry Night</b></td>
+</tr>
+</table>
+
 ## 🎭 One picture, four moods
 
 The same scene, changed only by the character set and palette:
