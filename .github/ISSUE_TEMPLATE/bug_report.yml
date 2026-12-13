@@ -1,0 +1,66 @@
+name: Bug report
+description: Something broke or looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! The more detail you give, the faster it gets fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Tell us what you saw, and what you expected to see instead.
+      placeholder: "When I click Save as a guest, nothing happens..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: |
+        1. Open the Studio
+        2. Choose Camera mode
+        3. Click Start camera
+        4. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which part of the app?
+      options:
+        - Demo scenes
+        - Image
+        - Video
+        - Camera
+        - Text
+        - Draw
+        - Gallery
+        - Sign in / account
+        - Export (copy, .txt, .png)
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Desktop or laptop
+        - Phone
+        - Tablet
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Safari on iPhone 14, Chrome 126 on Windows, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, recordings or console errors
+      description: Drag and drop images or videos here.

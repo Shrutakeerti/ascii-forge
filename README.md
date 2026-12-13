@@ -35,6 +35,10 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![Upstash Redis](https://img.shields.io/badge/Upstash-Redis-00e9a3?logo=redis&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploys%20on-Vercel-000000?logo=vercel&logoColor=white)
+![License](https://img.shields.io/github/license/Shrutakeerti/ascii-forge)
+![Stars](https://img.shields.io/github/stars/Shrutakeerti/ascii-forge?style=flat&color=ffd166)
+![Issues](https://img.shields.io/github/issues/Shrutakeerti/ascii-forge?color=ff7ad9)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-3dff8a)
 
 </div>
 
@@ -323,13 +327,34 @@ Each record is its own key, so concurrent serverless instances never overwrite e
 - 🔑 Sign in with GitHub or Google
 - 🌍 A community gallery
 
-## 🤝 Contributing
+## 🤝 Contribute
 
-Ideas, bug reports and pull requests are welcome. Please run `npm run typecheck` before opening a PR.
+ASCII Forge is open source and built in the open. **You don't need to be an expert to help.** Beginners are very welcome.
+
+- 🐛 **Found a bug?** [Open an issue](https://github.com/Shrutakeerti/ascii-forge/issues/new/choose). Tell us your device and browser.
+- 💡 **Have an idea?** Suggest a feature or start a [discussion](https://github.com/Shrutakeerti/ascii-forge/discussions).
+- 🌱 **Want to code?** Pick a [good first issue](https://github.com/Shrutakeerti/ascii-forge/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22).
+- ⭐ **Just like it?** A star helps other people find the project.
+
+**Add something in five minutes:**
+
+| Add a... | Where | How big |
+| --- | --- | --- |
+| Character set | `RAMPS` in [`src/lib/convert.ts`](src/lib/convert.ts) | One line |
+| Palette | `PALETTES` in [`src/lib/convert.ts`](src/lib/convert.ts) | A few lines |
+| Demo scene | [`src/lib/scenes.ts`](src/lib/scenes.ts) | One small function |
+
+Everything is explained in [CONTRIBUTING.md](CONTRIBUTING.md). Please run `npm run typecheck` before opening a pull request.
+
+### 💚 Contributors
+
+<a href="https://github.com/Shrutakeerti/ascii-forge/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Shrutakeerti/ascii-forge" alt="Contributors" />
+</a>
 
 ## 📄 License
 
-No license has been picked yet. Add a `LICENSE` file (MIT is a popular choice) so others know how they can use the code.
+Released under the [MIT License](LICENSE). Use it, learn from it, build on it.
 
 ---
 
