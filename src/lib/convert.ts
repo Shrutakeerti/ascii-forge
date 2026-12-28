@@ -1,3 +1,5 @@
+import { characterAtLuminance, pixelLuminance } from "./convertMath";
+
 export const RAMPS = {
   Classic: " .:-=+*#%@",
   Detailed: " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
@@ -41,7 +43,6 @@ function size(el: Drawable): [number, number] {
 
 const tiny = document.createElement("canvas");
 const tctx = tiny.getContext("2d", { willReadFrequently: true })!;
-const clamp = (n: number) => (n < 0 ? 0 : n > 255 ? 255 : n);
 
 /** Draws `el` as characters onto `out` and returns the plain-text version. */
 export function render(el: Drawable, out: HTMLCanvasElement, o: Options): string {
@@ -56,7 +57,6 @@ export function render(el: Drawable, out: HTMLCanvasElement, o: Options): string
   const px = tctx.getImageData(0, 0, o.cols, rows).data;
 
   const chars = Array.from(o.ramp === "Custom" ? (o.customRamp.length > 1 ? o.customRamp : " #") : RAMPS[o.ramp]);
-  const last = chars.length - 1;
   const P = PALETTES[o.palette], fs = 12, cw = fs * 0.6, ctx = out.getContext("2d")!;
   out.width = Math.ceil(o.cols * cw); out.height = rows * fs;
   ctx.fillStyle = P.bg; ctx.fillRect(0, 0, out.width, out.height);
@@ -67,10 +67,8 @@ export function render(el: Drawable, out: HTMLCanvasElement, o: Options): string
     let line = "";
     for (let x = 0; x < o.cols; x++) {
       const i = (y * o.cols + x) * 4, r = px[i]!, g = px[i + 1]!, b = px[i + 2]!;
-      let l = clamp((0.2126 * r + 0.7152 * g + 0.0722 * b - 128) * o.contrast + 128 + o.brightness);
-      if (P.light) l = 255 - l;
-      if (o.invert) l = 255 - l;
-      const ch = chars[Math.round((l / 255) * last)]!;
+      const l = pixelLuminance(r, g, b, o.contrast, o.brightness, Boolean(P.light), o.invert);
+      const ch = characterAtLuminance(l, chars);
       line += ch;
       if (o.palette === "color") {
         ctx.fillStyle = `rgba(${r},${g},${b},.42)`; ctx.fillRect(x * cw, y * fs, cw + 0.6, fs);
