@@ -7,6 +7,7 @@ export const RAMPS = {
   Dots: " ·∙•●",
   Binary: " 01",
   Minimal: " .oO@",
+  Math: " ·+×÷=≈#",
 } as const;
 
 export type RampName = keyof typeof RAMPS | "Custom";
