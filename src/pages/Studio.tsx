@@ -40,6 +40,9 @@ export default function Studio({ initial }: { initial: Source }) {
   const [busy, setBusy] = useState(false);
   const text = useRef(""), canvas = useRef<HTMLCanvasElement | null>(null), grid = useRef<Grid>(emptyGrid());
   const stream = useRef<MediaStream | null>(null), t0 = useRef(performance.now());
+  const objectUrls = useRef(new Set<string>());
+  const activeObjectUrl = useRef<string | null>(null);
+  const loadRequestId = useRef(0);
   const set = <K extends keyof Options>(k: K, v: Options[K]) => setO((p) => ({ ...p, [k]: v }));
 
   const stopCam = useCallback(() => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCamOn(false); }, []);
@@ -49,7 +52,19 @@ export default function Studio({ initial }: { initial: Source }) {
   useEffect(() => { if (media instanceof HTMLVideoElement && mode === "Video") media.muted = muted; }, [muted, media, mode]);
 
   const choose = (m: Source) => {
-    stopCam(); setMedia(null); setInfo(""); setPaused(false); setMode(m);
+    loadRequestId.current++;
+    stopCam();
+
+    if (m !== "Image" && m !== "Video" && activeObjectUrl.current) {
+      URL.revokeObjectURL(activeObjectUrl.current);
+      objectUrls.current.delete(activeObjectUrl.current);
+      activeObjectUrl.current = null;
+    }
+
+    setMedia(null);
+    setInfo("");
+    setPaused(false);
+    setMode(m);
     setO((p) => ({ ...p, ...presetFor(m, scene) }));
   };
   const pickScene = (s: string) => { setScene(s); setO((p) => ({ ...p, ...presetFor("Demo", s) })); };
@@ -60,20 +75,76 @@ export default function Studio({ initial }: { initial: Source }) {
     return mode === "Draw" ? null : media;
   }, [mode, scene, word, font, media]);
 
+
+  const activateObjectUrl = (url: string) => {
+    const previousUrl = activeObjectUrl.current;
+
+    activeObjectUrl.current = url;
+
+    if (previousUrl && previousUrl !== url) {
+      URL.revokeObjectURL(previousUrl);
+      objectUrls.current.delete(previousUrl);
+    }
+  };
+  const releaseObjectUrl = (url: string) => {
+    URL.revokeObjectURL(url);
+    objectUrls.current.delete(url);
+
+    if (activeObjectUrl.current === url) {
+      activeObjectUrl.current = null;
+    }
+  };
   const loadFile = (f?: File) => {
     if (!f) return;
+    const isVideo = f.type.startsWith("video/");
+    const isImage = f.type.startsWith("image/");
+
+    if (!isVideo && !isImage) {
+      toast("That file type isn't supported. Use an image or video.", "err");
+      return;
+    }
+    if (isVideo && mode !== "Video") choose("Video");
+    if (isImage && mode !== "Image") choose("Image");
+    const requestId = ++loadRequestId.current;
     const url = URL.createObjectURL(f);
-    if (f.type.startsWith("video/")) {
-      if (mode !== "Video") choose("Video");
+    objectUrls.current.add(url);
+    if (isVideo) {
       const v = document.createElement("video");
       Object.assign(v, { src: url, loop: true, muted: true, playsInline: true });
-      v.onloadeddata = () => { void v.play().catch(() => undefined); setMuted(true); setPaused(false); setMedia(v); setInfo(`${v.videoWidth}×${v.videoHeight} px · ${Math.round(v.duration)}s`); };
-    } else if (f.type.startsWith("image/")) {
-      if (mode !== "Image") choose("Image");
+      v.onloadeddata = () => {
+        if (requestId !== loadRequestId.current) {
+          URL.revokeObjectURL(url);
+          objectUrls.current.delete(url);
+          return;
+        }
+        void v.play().catch(() => undefined);
+        activateObjectUrl(url);
+        setMuted(true);
+        setPaused(false);
+        setMedia(v);
+        setInfo(`${v.videoWidth}×${v.videoHeight} px · ${Math.round(v.duration)}s`);
+      };
+      v.onerror = () => releaseObjectUrl(url);
+    }
+    else if (isImage) {
       const i = new Image();
-      i.onload = () => { setMedia(i); setInfo(`${i.naturalWidth}×${i.naturalHeight} px`); };
+
+      i.onload = () => {
+        if (requestId !== loadRequestId.current) {
+          URL.revokeObjectURL(url);
+          objectUrls.current.delete(url);
+          return;
+        }
+        activateObjectUrl(url);
+
+        setMedia(i);
+        setInfo(`${i.naturalWidth}×${i.naturalHeight} px`);
+      };
+
+      i.onerror = () => releaseObjectUrl(url);
+
       i.src = url;
-    } else toast("That file type isn't supported. Use an image or video.", "err");
+    }
   };
   const fileRef = useRef(loadFile);
   fileRef.current = loadFile;
@@ -82,6 +153,14 @@ export default function Studio({ initial }: { initial: Source }) {
     const drop = (e: DragEvent) => { e.preventDefault(); fileRef.current(e.dataTransfer?.files[0]); };
     addEventListener("dragover", over); addEventListener("drop", drop);
     return () => { removeEventListener("dragover", over); removeEventListener("drop", drop); };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      objectUrls.current.clear();
+      activeObjectUrl.current = null;
+    };
   }, []);
 
   const startCam = async () => {
