@@ -17,6 +17,13 @@ function presetFor(mode: Source, scene: string): Partial<Options> {
   if (mode === "Text") return { cols: 90, ramp: "Blocks", palette: "aurora", contrast: 1.4 };
   return { cols: 160, ramp: "Detailed", palette: "color" };
 }
+
+const LOOKS: {label: string;opts: Pick<Options, "ramp" | "palette" | "contrast" | "cols">}[] = [
+   { label: "Retro terminal", opts: { ramp: "Classic", palette: "mint", cols: 120, contrast: 1.3 } },
+  { label: "Newspaper",opts: { ramp: "Dots",    palette: "ink",  cols: 140, contrast: 1.5 } },
+  { label: "Neon",opts: { ramp: "Blocks",  palette: "aurora", cols: 110, contrast: 1.4 }},
+]
+
 const HELP: Partial<Record<Source, string>> = {
   Image: "Drop an image here, or choose one. Photos with a clear subject and strong contrast work best.",
   Video: "Drop a video here, or choose one. It loops and converts frame by frame.",
@@ -54,6 +61,9 @@ export default function Studio({ initial }: { initial: Source }) {
     stopCam(); setMedia(null); setInfo(""); setPaused(false); setMode(m);
     setO((p) => ({ ...p, ...presetFor(m, scene) }));
   };
+
+  const applyLook=(opts: Partial<Options>) => setO((p) => ({...p,...opts}));
+  
   const pickScene = (s: string) => { setScene(s); setO((p) => ({ ...p, ...presetFor("Demo", s) })); };
 
   const getSource = useCallback((): Drawable | null => {
@@ -170,6 +180,31 @@ export default function Studio({ initial }: { initial: Source }) {
                 )}
                 {info && <p className="hint">{info}</p>}
               </div>
+
+              <div className="group">
+                <h4>Looks</h4>
+                <div className="chips">
+                  {
+                    LOOKS.map((l) => {
+                      const on=
+                      o.ramp === l.opts.ramp &&
+                      o.palette === l.opts.palette &&
+                      o.contrast === l.opts.contrast &&
+                      o.cols === l.opts.cols;
+                      return (
+                        <button
+                        key={l.label}
+                        className={"chip"+ (on? " on":"")}
+                        onClick={() => applyLook(l.opts)}
+                        >
+                          {l.label}
+                        </button>
+                      )
+                    })
+                  }
+
+                </div>
+                </div>
 
               <div className="group">
                 <h4>Detail</h4>
