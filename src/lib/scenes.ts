@@ -110,7 +110,82 @@ const cube: SceneFn = (u, v, t) => {
   return [6 + gl * .8 + tw, 8 + gl * .6 + tw, 20 + gl * 1.6 + tw];
 };
 
+const rain: SceneFn = (u, v, t) => {
+  // Atmospheric stormy night gradient with subtle rolling cloud bands
+  const cloud = Math.sin(u * 6 + t * 0.18 + Math.sin(v * 5) * 0.8) * 0.5 + 0.5;
+  const horizon = v * v;
+  let r = 8 + horizon * 18 + cloud * 8 * (1 - v);
+  let g = 14 + horizon * 26 + cloud * 12 * (1 - v);
+  let b = 28 + horizon * 44 + cloud * 18 * (1 - v);
+
+  // Subtle, infrequent lightning glow in the upper sky
+  const strike = Math.floor(t * 0.22);
+  const sPhase = t * 0.22 - strike;
+  const flash = hash(strike, 7) > 0.72 && sPhase < 0.045 ? (1 - sPhase / 0.045) ** 2 : 0;
+  if (flash > 0) {
+    const lx = 0.2 + hash(strike, 11) * 0.6;
+    const glow = Math.exp(-(((u - lx) * 1.67) ** 2 + (v - 0.15) ** 2) / 0.28) * flash * 0.55;
+    r += glow * 130;
+    g += glow * 165;
+    b += glow * 220;
+  }
+
+  // Three deterministic falling rain layers with slight diagonal wind slant
+  const slant = v * 0.16;
+  const drop = (cols: number, seed: number, baseSpeed: number, speedVar: number, baseLen: number, bright: number) => {
+    const su = u + slant;
+    const col = Math.floor(su * cols);
+    const local = su * cols - col;
+    if (local < 0.12 || local > 0.34) return 0;
+    const sp = baseSpeed + hash(col, seed) * speedVar;
+    const head = ((t * sp + hash(col, seed + 1)) % 1 + 1) % 1;
+    const d = ((head - v) % 1 + 1) % 1;
+    const len = baseLen + hash(col, seed + 2) * baseLen * 0.6;
+    if (d >= len) return 0;
+    const core = 1 - Math.abs(local - 0.23) / 0.11;
+    return (1 - d / len) ** 1.6 * clamp01(core) * bright;
+  };
+
+  // Far, mid, and foreground rain streaks
+  const intensity =
+    drop(110, 21, 0.55, 0.35, 0.11, 0.38) +
+    drop(76, 37, 0.95, 0.5, 0.16, 0.65) +
+    drop(48, 53, 1.35, 0.6, 0.22, 0.95);
+
+  r += intensity * 140;
+  g += intensity * 195;
+  b += intensity * 245;
+
+  // Restrained wet ground reflection and expanding puddle ripples near the bottom
+  if (v > 0.82) {
+    const gnd = (v - 0.82) / 0.18;
+    const shimmer = Math.sin(u * 46 + t * 2.4 + Math.sin(v * 60 - t * 3) * 1.2) * 0.5 + 0.5;
+    r += gnd * shimmer * 16;
+    g += gnd * shimmer * 28;
+    b += gnd * shimmer * 46;
+
+    const cellX = Math.floor(u * 12);
+    const cellY = Math.floor(gnd * 3);
+    const ph = ((t * 1.1 + hash(cellX, cellY + 71)) % 1 + 1) % 1;
+    const cx = (cellX + 0.25 + hash(cellX, cellY + 72) * 0.5) / 12;
+    const cy = 0.82 + ((cellY + 0.5) / 3) * 0.18;
+    const dist = Math.hypot((u - cx) * 1.67, (v - cy) * 3.8);
+    const radius = ph * 0.09;
+    const ring = Math.exp(-(((dist - radius) / 0.012) ** 2)) * (1 - ph);
+    const splash = ring * (0.65 + gnd * 0.35);
+    r += splash * 110;
+    g += splash * 160;
+    b += splash * 210;
+  }
+
+  return [
+    Math.min(255, Math.max(0, r)),
+    Math.min(255, Math.max(0, g)),
+    Math.min(255, Math.max(0, b)),
+  ];
+};
+
 export const SCENES: Record<string, SceneFn> = {
-  "Starry Night": starry, Aurora: aurora, "Ocean Sunset": ocean, Galaxy: galaxy, Matrix: matrix, Fire: fire, "Rotating Cube": cube,
+  "Starry Night": starry, Aurora: aurora, "Ocean Sunset": ocean, Galaxy: galaxy, Matrix: matrix, Fire: fire, "Rotating Cube": cube, Rain: rain,
 };
 export const SCENE_NAMES = [...Object.keys(SCENES), "Plasma"];
