@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AsciiCanvas from "../components/AsciiCanvas";
 import DrawPad, { emptyGrid, type Grid } from "../components/DrawPad";
 import { PALETTES, RAMPS, thumbOf, type Drawable, type Options, type PaletteName, type RampName } from "../lib/convert";
+import type { ProcessingMode } from "../lib/processing";
 import { FONTS, demo, textCanvas } from "../lib/sources";
 import { SCENE_NAMES } from "../lib/scenes";
 import { api } from "../api";
 import { GLYPH, Modal, download, useToast } from "../ui";
 import { SOURCES, type Source } from "../../shared/schema";
 
-const BASE: Options = { cols: 140, contrast: 1.2, brightness: 0, ramp: "Detailed", customRamp: " .oO0@", palette: "color", invert: false, mirror: false };
+const BASE: Options = { cols: 140, contrast: 1.2, brightness: 0, ramp: "Detailed", customRamp: " .oO0@", palette: "color", invert: false, mirror: false, processing: "Off" };
 
 function presetFor(mode: Source, scene: string): Partial<Options> {
   if (mode === "Demo") return scene === "Plasma" ? { cols: 100, ramp: "Classic", palette: "mint" } : scene === "Matrix" ? { cols: 120, ramp: "Classic", palette: "mint" } : { cols: 170, ramp: "Detailed", palette: "color" };
@@ -264,6 +265,11 @@ export default function Studio({ initial }: { initial: Source }) {
                 </select>
                 {o.ramp === "Custom" && <input value={o.customRamp} onChange={(e) => set("customRamp", e.target.value)} placeholder="dark → bright, e.g. ' .oO0@'" aria-label="Custom characters" />}
                 <div className="ramp-preview" aria-hidden="true">{o.ramp === "Custom" ? o.customRamp : RAMPS[o.ramp]}</div>
+                <label className="field">Processing
+                  <select aria-label="Processing" value={o.processing ?? "Off"} onChange={(e) => set("processing", e.target.value as ProcessingMode)}>
+                    {(["Off", "Edges", "Dithering"] as const).map((mode) => <option key={mode}>{mode}</option>)}
+                  </select>
+                </label>
               </div>
 
               <div className="group">

@@ -1,3 +1,5 @@
+import { processLuminance, type ProcessingMode } from "./processing";
+
 export const RAMPS = {
   Classic: " .:-=+*#%@",
   Detailed: " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
@@ -37,6 +39,7 @@ export interface Options {
   cols: number; contrast: number; brightness: number;
   ramp: RampName; customRamp: string;
   palette: PaletteName; invert: boolean; mirror: boolean;
+  processing?: ProcessingMode;
 }
 
 export const FONT = "ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace";
@@ -66,6 +69,18 @@ export function render(el: Drawable, out: HTMLCanvasElement, o: Options): string
   const chars = Array.from(o.ramp === "Custom" ? (o.customRamp.length > 1 ? o.customRamp : " #") : RAMPS[o.ramp]);
   const last = chars.length - 1;
   const P = PALETTES[o.palette], fs = 12, cw = fs * 0.6, ctx = out.getContext("2d")!;
+  const adjusted = (i: number) => {
+    let l = clamp((0.2126 * px[i]! + 0.7152 * px[i + 1]! + 0.0722 * px[i + 2]! - 128) * o.contrast + 128 + o.brightness);
+    if (P.light) l = 255 - l;
+    if (o.invert) l = 255 - l;
+    return l;
+  };
+  const mode = o.processing ?? "Off";
+  let processed: Float32Array | undefined;
+  if (mode !== "Off") {
+    const luminance = Float32Array.from({ length: o.cols * rows }, (_, cell) => adjusted(cell * 4));
+    processed = processLuminance(luminance, o.cols, rows, chars.length, mode);
+  }
   out.width = Math.ceil(o.cols * cw); out.height = rows * fs;
   ctx.fillStyle = P.bg; ctx.fillRect(0, 0, out.width, out.height);
   ctx.font = `${fs}px ${FONT}`; ctx.textBaseline = "top";
@@ -75,9 +90,7 @@ export function render(el: Drawable, out: HTMLCanvasElement, o: Options): string
     let line = "";
     for (let x = 0; x < o.cols; x++) {
       const i = (y * o.cols + x) * 4, r = px[i]!, g = px[i + 1]!, b = px[i + 2]!;
-      let l = clamp((0.2126 * r + 0.7152 * g + 0.0722 * b - 128) * o.contrast + 128 + o.brightness);
-      if (P.light) l = 255 - l;
-      if (o.invert) l = 255 - l;
+      const l = processed ? processed[y * o.cols + x]! : adjusted(i);
       const ch = chars[Math.round((l / 255) * last)]!;
       line += ch;
       if (o.palette === "color") {
