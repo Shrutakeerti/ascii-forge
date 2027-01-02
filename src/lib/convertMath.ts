@@ -14,3 +14,9 @@ export function pixelLuminance(
 export function characterAtLuminance(luminance: number, characters: string[]): string {
   return characters[Math.round((luminance / 255) * (characters.length - 1))]!;
 }
+
+/** Return the character list for a custom ramp, falling back to `" #"` when fewer than 2 characters are given. */
+export function selectCustomRamp(customRamp: string): string[] {
+  const chars = Array.from(customRamp);
+  return chars.length > 1 ? chars : [" ", "#"];
+}

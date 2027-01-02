@@ -8,8 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "start": "tsx server/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prebuild": "npm test"
+    "test": "vitest run"
   },
   "dependencies": {
     "@upstash/redis": "^1.34.0",

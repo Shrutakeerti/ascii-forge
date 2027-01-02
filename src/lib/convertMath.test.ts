@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { characterAtLuminance, pixelLuminance } from "./convertMath";
+import { characterAtLuminance, pixelLuminance, selectCustomRamp } from "./convertMath";
 
 describe("pixelLuminance", () => {
   it("preserves grayscale values and weights green more heavily than blue", () => {
@@ -33,5 +33,18 @@ describe("characterAtLuminance", () => {
   it("supports single-character and Unicode ramps", () => {
     expect(characterAtLuminance(200, ["🌟"])).toBe("🌟");
     expect(characterAtLuminance(255, Array.from(" 🌟"))).toBe("🌟");
+  });
+});
+
+describe("selectCustomRamp", () => {
+  it("falls back to default ramp for empty and single-character inputs", () => {
+    expect(selectCustomRamp("")).toEqual([" ", "#"]);
+    expect(selectCustomRamp("x")).toEqual([" ", "#"]);
+    expect(selectCustomRamp("🌟")).toEqual([" ", "#"]);
+  });
+
+  it("splits multi-character ramps by Unicode code point", () => {
+    expect(selectCustomRamp(" .#")).toEqual([" ", ".", "#"]);
+    expect(selectCustomRamp(" 🌟")).toEqual([" ", "🌟"]);
   });
 });

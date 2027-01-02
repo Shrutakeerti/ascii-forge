@@ -1,4 +1,4 @@
-import { characterAtLuminance, pixelLuminance } from "./convertMath";
+import { characterAtLuminance, pixelLuminance, selectCustomRamp } from "./convertMath";
 
 export const RAMPS = {
   Classic: " .:-=+*#%@",
@@ -56,7 +56,7 @@ export function render(el: Drawable, out: HTMLCanvasElement, o: Options): string
   tctx.restore();
   const px = tctx.getImageData(0, 0, o.cols, rows).data;
 
-  const chars = Array.from(o.ramp === "Custom" ? (o.customRamp.length > 1 ? o.customRamp : " #") : RAMPS[o.ramp]);
+  const chars = o.ramp === "Custom" ? selectCustomRamp(o.customRamp) : Array.from(RAMPS[o.ramp]);
   const P = PALETTES[o.palette], fs = 12, cw = fs * 0.6, ctx = out.getContext("2d")!;
   out.width = Math.ceil(o.cols * cw); out.height = rows * fs;
   ctx.fillStyle = P.bg; ctx.fillRect(0, 0, out.width, out.height);
