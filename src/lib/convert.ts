@@ -6,6 +6,7 @@ export const RAMPS = {
   Braille: " ⠁⠃⠇⡇⣇⣧⣷⣿",
   Dots: " ·∙•●",
   Binary: " 01",
+  Hex: " 0123456789ABCDEF",
   Minimal: " .oO@",
   Weave: " ·╱╳╬▞▟█",
   Quadrants: " ▝▗▘▖▀▄▐▞▚▌▟▙▛▜█",
